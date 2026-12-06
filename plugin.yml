@@ -1,0 +1,19 @@
+name: GhostCandyEggMenu
+version: 3.0.0
+main: net.ghostcandy.eggmenu.GhostCandyEggMenu
+api-version: '1.21'
+author: GhostCandy
+softdepend: [EcoPets]
+description: Меню яиц питомцев GhostCandy - большие яйца, виртуальная кирка, анимация в меню, выдача питомцев через EcoPets.
+commands:
+  egg:
+    description: Открыть меню яиц питомцев GhostCandy.
+    usage: /egg [give|take|reload|version|status]
+    aliases: [eggs, gg]
+permissions:
+  ghostcandyeggs.use:
+    description: Позволяет открывать меню яиц.
+    default: true
+  ghostcandyeggs.admin:
+    description: Позволяет выдавать яйца и виртуальные кирки.
+    default: op

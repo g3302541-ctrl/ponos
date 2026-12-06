@@ -1,0 +1,95 @@
+# GhostCandyEggMenu 3.0.0
+# Раскладка меню /egg зашита в коде (слоты 19/21/23/25 - яйца, 40 - кирка или барьер, 53 - книга),
+# поэтому старые настройки gui.* больше не нужны.
+
+messages:
+  prefix: '&dGhostCandy &8» &r'
+  no-permission: '&cУ вас нет прав на это действие.'
+  player-only: '&cЭта команда доступна только игроку.'
+  usage: '&7Использование: &f/egg &7или &f/egg give <игрок> <common|rare|mythic|legendary|pickaxe> [количество]'
+  player-not-found: '&cИгрок должен быть в сети.'
+  invalid-type: '&cНеизвестный тип. Используйте common, rare, mythic, legendary или pickaxe.'
+  invalid-amount: '&cКоличество должно быть от 1 до 64.'
+  given-eggs: '&aЯйца выданы игроку &f%player%&a: &f%amount% x %type%&a.'
+  given-keys: '&aИгроку &f%player% &aдобавлено кирок: &f%amount%&a. Всего: &f%total%&a.'
+  taken-keys: '&eУ игрока &f%player% &eснято кирок: &f%amount%&e. Осталось: &f%total%&e.'
+  pickaxe-added: '&aВиртуальная золотая кирка добавлена. Сейчас кирок: &f%amount%&a.'
+  legacy-pickaxe-migrated: '&aСтарый предмет-кирка удалён и перенесён в виртуальные кирки. Кирок: &f%amount%&a.'
+  inventory-full: '&eИнвентарь заполнен: предмет выброшен рядом с вами.'
+  reloaded: '&aНастройки GhostCandyEggMenu перезагружены.'
+  version: '&7GhostCandyEggMenu версии &d%version%&7.'
+  old-plugin-warning: '&cВНИМАНИЕ: на сервере всё ещё установлен старый плагин GhostCandyEggs. Удалите его jar из plugins/ и перезапустите сервер.'
+  no-eggs: '&cУ вас нет такого яйца. Купите его в /shop.'
+  need-key: '&cУ вас нет золотой кирки. Купите её в /shop: одна кирка открывает одно яйцо.'
+  ecopets-missing: '&cEcoPets не найден или выключен. Открытие временно недоступно.'
+  pet-config-missing: '&cНе найден файл питомца &f%pet%&c в plugins/EcoPets/pets/. Ничего не списано.'
+  all-pets-unlocked: '&eВсе питомцы из этого яйца уже у вас. Яйцо и кирка не потрачены.'
+  grant-failed: '&cEcoPets не принял команду выдачи. Яйцо и кирка не потрачены, проверьте консоль.'
+  already-opening: '&eВы уже открываете яйцо.'
+  reward: '&aВам выпал питомец %pet%&a! Откройте &f/pets&a, чтобы выбрать его.'
+  key-status: '&eЗолотых кирок: &f%amount%&e. Одна кирка открывает одно яйцо.'
+  status-eggs: '&7Яйца: &fобычное %common% &8| &fредкое %rare% &8| &fмифическое %mythic% &8| &fлегендарное %legendary%&7. Кирок: &d%keys%'
+  status-pets: '&7EcoPets включён: &f%ecopets%&7. Отсутствующие конфиги питомцев: &f%missing%&7.'
+
+menu:
+  title: '&8Магазин &7| &eЯйца'
+  opening-title: '&8Открытие яйца'
+  key-ready-name: '&6&lЗОЛОТАЯ КИРКА'
+  key-empty-name: '&c&lКИРКИ НЕТ'
+  key-lore-ready:
+    - '&7Золотых кирок: &f%amount%'
+    - ''
+    - '&7Одна кирка открывает одно яйцо.'
+  key-lore-empty:
+    - '&7Золотых кирок: &f0'
+    - ''
+    - '&7Купите кирку в &f/shop &7(раздел «Яйца»).'
+    - '&7Одна кирка открывает одно яйцо.'
+  guide-name: '&dEGG GUIDE &8| &fКак открыть яйца?'
+  guide-lore:
+    - '&7Яйца лежат в вашем инвентаре.'
+    - '&7Кирка виртуальная, в инвентарь не выдаётся.'
+    - '&7Одна кирка открывает одно яйцо.'
+    - '&7Нажмите на яйцо, чтобы начать анимацию.'
+    - '&7В каждом яйце два питомца: шанс 50 на 50.'
+
+animation:
+  # Кадры анимации рисуются шрифтом ресурс-пака в заголовке меню.
+  # Если у игроков кадры выглядят неправильно, поставьте false: останется упрощённая анимация со звуками.
+  use-title-frames: true
+  frame-interval-ticks: 3
+  # Сколько тиков показывать итог перед возвратом в меню.
+  hold-ticks: 50
+
+pets:
+  # true: питомец, который у игрока уже есть, повторно не выпадает.
+  # Если выпали оба питомца яйца, повторное открытие блокируется и ничего не списывается.
+  avoid-duplicates: true
+  # В каждом яйце два питомца, шанс 50 на 50.
+  rewards:
+    common: [tiger, skeleton]
+    rare: [blaze, sea_serpent]
+    mythic: [ravager, vampire]
+    legendary: [mancubus, ghost_wisp]
+
+tiers:
+  common:
+    display-name: '&fОбычное яйцо'
+    item-model: ghostcandy:pet_egg_common
+    contents-lore:
+      - '&7Внутри: Снежный тигр или Костяной лучник.'
+  rare:
+    display-name: '&bРедкое яйцо'
+    item-model: ghostcandy:pet_egg_rare
+    contents-lore:
+      - '&7Внутри: Пламенный дух или Морской змей.'
+  mythic:
+    display-name: '&dМифическое яйцо'
+    item-model: ghostcandy:pet_egg_mythic
+    contents-lore:
+      - '&7Внутри: Каменный громила или Алый вампир.'
+  legendary:
+    display-name: '&6Легендарное яйцо'
+    item-model: ghostcandy:pet_egg_legendary
+    contents-lore:
+      - '&7Внутри: Пепельный страж или Сахарный дух.'

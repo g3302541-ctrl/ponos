@@ -1,0 +1,57 @@
+plugins {
+    id 'java'
+}
+
+group = 'net.ghostcandy'
+version = '3.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+}
+
+// Все файлы лежат в корне репозитория (без папок src/...), поэтому пути заданы явно.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['.']
+            include '*.java'
+        }
+        resources {
+            srcDirs = []
+        }
+    }
+}
+
+processResources {
+    from('.') {
+        include 'plugin.yml', 'config.yml'
+    }
+    from('.') {
+        include 'tiger.yml', 'skeleton.yml', 'blaze.yml', 'sea_serpent.yml',
+                'ravager.yml', 'vampire.yml', 'mancubus.yml', 'ghost_wisp.yml'
+        into 'ecopets-pets'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+jar {
+    archiveBaseName = 'GhostCandyEggMenu'
+}

@@ -1,0 +1,59 @@
+# Дополнительный питомец GhostCandy.
+# entity-texture пока использует временную текстуру из присланного EcoPets/mancubus.yml.
+# Для уникального облика летающего питомца позже замените эту строку на свою Mojang skin texture.
+name: "&dСахарный дух"
+description: "&8&oТихий призрачный спутник GhostCandy"
+
+entity-texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTA5NWZjYzFlM2Q3Y2JkMzUwZjE5YjM4OTQ5OGFiOGJiOTZjNjVhZDE4NWQzNDU5MjA2N2E3ZDAzM2FjNDhkZSJ9fX0="
+icon: amethyst_shard
+
+level-xp-requirements:
+  - 50
+  - 125
+  - 200
+  - 300
+  - 500
+  - 750
+  - 1000
+  - 1500
+  - 2000
+  - 3500
+  - 5000
+  - 7500
+  - 10000
+  - 15000
+  - 20000
+  - 30000
+  - 50000
+  - 75000
+  - 100000
+
+xp-gain-methods:
+  - id: melee_attack
+    multiplier: 0.5
+    conditions: []
+
+effects-description:
+  1:
+    - "&8» &7Пассивный спутник GhostCandy."
+
+rewards-description:
+  1:
+    - "&8» &7Пассивный спутник GhostCandy."
+
+level-up-messages:
+  1:
+    - "&8» &7Ваш Сахарный дух достиг нового уровня."
+
+level-up-effects: []
+effects: []
+conditions: []
+
+spawn-egg:
+  enabled: false
+  item: allay_spawn_egg
+  name: "&dСахарный дух"
+  lore:
+    - "&7Служебное яйцо отключено; питомец выдаётся системой GhostCandyEggs."
+  craftable: false
+  recipe: []
