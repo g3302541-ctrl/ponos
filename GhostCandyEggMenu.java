@@ -62,7 +62,25 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
     private static final int GUIDE_SLOT = 53;
     // The pet icon (and the egg in the simple fallback animation) stands on the pedestal of the background.
     private static final int ANIM_SLOT = 31;
-    private static final String BUILD = "2026-12-07 anim2";
+    private static final char MENU_BG_CHAR = '\uE300';
+    /** Slots around each big egg / the pickaxe: invisible items with the same tooltip and click, so the whole picture is clickable. */
+    private static final Map<Integer, String> ZONE_SLOTS = buildZones();
+
+    private static Map<Integer, String> buildZones() {
+        Map<Integer, String> zones = new HashMap<>();
+        int[][] cols = {{0, 1}, {2, 3}, {4, 5, 6}, {7, 8}};
+        for (int i = 0; i < TIERS.length; i++) {
+            for (int row = 1; row <= 3; row++) {
+                for (int col : cols[i]) zones.put(row * 9 + col, TIERS[i]);
+            }
+        }
+        for (int row = 4; row <= 5; row++) {
+            for (int col = 3; col <= 5; col++) zones.put(row * 9 + col, "pickaxe");
+        }
+        zones.remove(GUIDE_SLOT);
+        return zones;
+    }
+    private static final String BUILD = "2026-12-08 bg1";
 
     // First glyph of each tier in the resource pack font (assets/minecraft/font/default.json).
     // Every tier has FRAME_COUNT glyphs: base+0 ... base+19.
@@ -262,16 +280,34 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
         migrateLegacyPickaxes(player);
 
         MenuHolder holder = new MenuHolder(uuid, false);
-        Inventory inventory = Bukkit.createInventory(holder, MENU_SIZE,
-                component(getConfig().getString("menu.title", "&8Магазин &7| &eЯйца")));
+        Component title = getConfig().getBoolean("menu.use-background", true)
+                ? LEGACY.deserialize("&f\uF808" + MENU_BG_CHAR)
+                : component(getConfig().getString("menu.title", "&8Магазин &7| &eЯйца"));
+        Inventory inventory = Bukkit.createInventory(holder, MENU_SIZE, title);
         holder.inventory = inventory;
 
+        int keys = getKeys(uuid);
+        for (Map.Entry<Integer, String> zone : ZONE_SLOTS.entrySet()) {
+            inventory.setItem(zone.getKey(), asHitbox(zone.getValue().equals("pickaxe")
+                    ? createKeyDisplay(keys)
+                    : createMenuEgg(zone.getValue(), countEggs(player, zone.getValue()))));
+        }
         for (String tier : TIERS) {
             inventory.setItem(EGG_SLOTS.get(tier), createMenuEgg(tier, countEggs(player, tier)));
         }
-        inventory.setItem(KEY_SLOT, createKeyDisplay(getKeys(uuid)));
+        inventory.setItem(KEY_SLOT, createKeyDisplay(keys));
         inventory.setItem(GUIDE_SLOT, createGuide());
         player.openInventory(inventory);
+    }
+
+    /** Same tooltip as the real item, but invisible (empty item model). */
+    private ItemStack asHitbox(ItemStack source) {
+        ItemStack item = source.clone();
+        item.setType(Material.PAPER);
+        ItemMeta meta = item.getItemMeta();
+        applyItemModel(meta, "ghostcandy:eggmenu_hit");
+        item.setItemMeta(meta);
+        return item;
     }
 
     private ItemStack createMenuEgg(String tier, int amount) {
@@ -338,13 +374,12 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
         if (raw < 0 || raw >= top.getSize()) return;
         if (!holder.owner.equals(player.getUniqueId()) || holder.hatch) return;
 
-        for (String tier : TIERS) {
-            if (EGG_SLOTS.get(tier) == raw) {
-                beginHatch(player, tier);
-                return;
-            }
+        String zone = ZONE_SLOTS.get(raw);
+        if (zone != null && !zone.equals("pickaxe")) {
+            beginHatch(player, zone);
+            return;
         }
-        if (raw == KEY_SLOT) {
+        if ("pickaxe".equals(zone)) {
             send(player, "key-status", "%amount%", String.valueOf(getKeys(player.getUniqueId())));
         }
         // The guide book is information only.
