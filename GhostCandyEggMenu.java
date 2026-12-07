@@ -60,15 +60,17 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
     private static final int MENU_SIZE = 54;
     private static final int KEY_SLOT = 40;
     private static final int GUIDE_SLOT = 53;
-    private static final int ANIM_SLOT = 13;
+    // The pet icon (and the egg in the simple fallback animation) stands on the pedestal of the background.
+    private static final int ANIM_SLOT = 31;
+    private static final String BUILD = "2026-12-07 anim2";
 
     // First glyph of each tier in the resource pack font (assets/minecraft/font/default.json).
+    // Every tier has FRAME_COUNT glyphs: base+0 ... base+19.
     private static final Map<String, Integer> FRAME_BASE = Map.of(
-            "common", 0xE102, "rare", 0xE112, "mythic", 0xE132, "legendary", 0xE142);
-    // Offsets from the tier base glyph: anim, base, g1-g3, r1-r3, pillar, flash, jp1-jp3, reveal-job, reveal.
-    private static final int[] FRAME_ORDER = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
-    private static final int FLASH_OFFSET = 10;
-    private static final int REVEAL_OFFSET = 15;
+            "common", 0xE200, "rare", 0xE220, "mythic", 0xE240, "legendary", 0xE260);
+    private static final int FRAME_COUNT = 20;
+    private static final int FLASH_FRAME = 14;
+    private static final int REVEAL_FRAME = 18;
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
@@ -125,7 +127,7 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
         String sub = args[0].toLowerCase(Locale.ROOT);
 
         if (sub.equals("version")) {
-            send(sender, "version", "%version%", getDescription().getVersion());
+            send(sender, "version", "%version%", getDescription().getVersion() + " (сборка " + BUILD + ")");
             if (Bukkit.getPluginManager().getPlugin("GhostCandyEggs") != null) send(sender, "old-plugin-warning");
             return true;
         }
@@ -449,11 +451,14 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
                 : component(getConfig().getString("menu.opening-title", "&8Открытие яйца"));
         Inventory inventory = Bukkit.createInventory(holder, MENU_SIZE, title);
         holder.inventory = inventory;
-        inventory.setItem(ANIM_SLOT, createMenuEgg(tier, 0));
-        ItemStack egg = inventory.getItem(ANIM_SLOT);
-        ItemMeta meta = egg.getItemMeta();
-        meta.setLore(null);
-        egg.setItemMeta(meta);
+        if (!useTitleFrames()) {
+            // Simple fallback: the egg itself stands in the middle. With title frames the egg is part of the picture.
+            inventory.setItem(ANIM_SLOT, createMenuEgg(tier, 0));
+            ItemStack egg = inventory.getItem(ANIM_SLOT);
+            ItemMeta meta = egg.getItemMeta();
+            meta.setLore(null);
+            egg.setItemMeta(meta);
+        }
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.75f, 0.9f);
         player.openInventory(inventory);
     }
@@ -473,9 +478,9 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
                     finishHatch(uuid);
                     return;
                 }
-                if (step < FRAME_ORDER.length) {
-                    showFrame(player, tier, petId, FRAME_ORDER[step], step);
+                if (step < FRAME_COUNT - 1) {
                     step++;
+                    showFrame(player, tier, petId, step);
                     return;
                 }
                 hold++;
@@ -489,24 +494,28 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
         hatchTasks.put(uuid, task);
     }
 
-    private void showFrame(Player player, String tier, String petId, int offset, int step) {
-        boolean viewing = isViewingHatch(player);
-        if (viewing) {
-            if (useTitleFrames()) player.getOpenInventory().setTitle(frameTitle(tier, offset));
+    private void showFrame(Player player, String tier, String petId, int frame) {
+        if (isViewingHatch(player)) {
+            if (useTitleFrames()) player.getOpenInventory().setTitle(frameTitle(tier, frame));
             Inventory top = player.getOpenInventory().getTopInventory();
-            if (offset >= FLASH_OFFSET) top.setItem(ANIM_SLOT, null);
-            if (offset == REVEAL_OFFSET) top.setItem(ANIM_SLOT, createPetIcon(petId));
+            if (frame == REVEAL_FRAME) {
+                top.setItem(ANIM_SLOT, createPetIcon(petId));
+            } else if (!useTitleFrames() && frame >= FLASH_FRAME) {
+                top.setItem(ANIM_SLOT, null);
+            }
         }
-        float pitch = 0.8f + step * 0.045f;
-        if (offset == FLASH_OFFSET) {
+        if (frame == FLASH_FRAME) {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.15f);
             player.getWorld().spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1.0, 0), 20, 0.35, 0.4, 0.35, 0.03);
-        } else if (offset == REVEAL_OFFSET) {
+        } else if (frame == REVEAL_FRAME) {
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.15f);
             player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1.0, 0), 24, 0.55, 0.7, 0.55, 0.08);
             send(player, "reward", "%pet%", color(petName(petId)));
-        } else {
-            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.18f, pitch);
+        } else if (frame == 6 || frame == 8 || frame == 10) {
+            // a crack appears
+            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.55f, 0.55f);
+        } else if (frame < FLASH_FRAME) {
+            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.18f, 0.8f + frame * 0.04f);
         }
     }
 
