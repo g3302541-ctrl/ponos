@@ -80,7 +80,7 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
         zones.remove(GUIDE_SLOT);
         return zones;
     }
-    private static final String BUILD = "2026-12-08 bg1";
+    private static final String BUILD = "2026-12-08 pets1";
 
     // First glyph of each tier in the resource pack font (assets/minecraft/font/default.json).
     // Every tier has FRAME_COUNT glyphs: base+0 ... base+19.
@@ -566,6 +566,16 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
     }
 
     private ItemStack createPetIcon(String petId) {
+        if (getConfig().getBoolean("animation.use-pet-pictures", true) && Set.of("tiger", "skeleton", "blaze", "sea_serpent",
+                "ravager", "vampire", "mancubus", "ghost_wisp").contains(petId)) {
+            ItemStack picture = new ItemStack(Material.PAPER);
+            ItemMeta pm = picture.getItemMeta();
+            applyItemModel(pm, "ghostcandy:hatch_pet_" + petId);
+            pm.setDisplayName(color(petName(petId)));
+            pm.setLore(color(List.of("&7Питомец добавлен в EcoPets.", "&7Откройте &f/pets&7, чтобы выбрать его.")));
+            picture.setItemMeta(pm);
+            return picture;
+        }
         ItemStack item = new ItemStack(Material.PLAYER_HEAD);
         String texture = petTexture(petId);
         if (texture != null) {
