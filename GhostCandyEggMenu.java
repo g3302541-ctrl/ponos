@@ -80,7 +80,7 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
         zones.remove(GUIDE_SLOT);
         return zones;
     }
-    private static final String BUILD = "2026-12-08 pets1";
+    private static final String BUILD = "2026-12-08 dup1";
 
     // First glyph of each tier in the resource pack font (assets/minecraft/font/default.json).
     // Every tier has FRAME_COUNT glyphs: base+0 ... base+19.
@@ -93,6 +93,7 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
     private final Set<UUID> opening = new HashSet<>();
+    private final Set<UUID> duplicateRolls = new HashSet<>();
     private final Map<UUID, BukkitTask> hatchTasks = new HashMap<>();
 
     private NamespacedKey eggTierKey;
@@ -432,7 +433,7 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
         }
         List<String> claimed = getClaimed(uuid);
         List<String> available = new ArrayList<>(candidates);
-        if (getConfig().getBoolean("pets.avoid-duplicates", true)) available.removeAll(claimed);
+        if (getConfig().getBoolean("pets.avoid-duplicates", false)) available.removeAll(claimed);
         if (available.isEmpty()) {
             send(player, "all-pets-unlocked");
             return;
@@ -447,7 +448,8 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
             return;
         }
         setKeys(uuid, getKeys(uuid) - 1);
-        boolean granted = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "ecopets give " + player.getName() + " " + petId);
+        boolean duplicate = claimed.contains(petId);
+        boolean granted = duplicate || Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "ecopets give " + player.getName() + " " + petId);
         if (!granted) {
             giveItem(player, createEgg(tier, 1));
             addKeys(uuid, 1);
@@ -461,6 +463,7 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
             saveData();
         }
 
+        if (duplicate) duplicateRolls.add(uuid); else duplicateRolls.remove(uuid);
         opening.add(uuid);
         openHatchMenu(player, tier);
         runHatchAnimation(player, tier, petId);
@@ -545,7 +548,14 @@ public final class GhostCandyEggMenu extends JavaPlugin implements Listener {
         } else if (frame == REVEAL_FRAME) {
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.15f);
             player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1.0, 0), 24, 0.55, 0.7, 0.55, 0.08);
-            send(player, "reward", "%pet%", color(petName(petId)));
+            if (duplicateRolls.remove(player.getUniqueId())) {
+                String prefix = getConfig().getString("messages.prefix", "&dGhostCandy &8» &r");
+                String text = getConfig().getString("messages.duplicate",
+                        "&eПовторка! Питомец %pet%&e у вас уже есть, яйцо и кирка потрачены.");
+                player.sendMessage(color(prefix + text.replace("%pet%", color(petName(petId)))));
+            } else {
+                send(player, "reward", "%pet%", color(petName(petId)));
+            }
         } else if (frame == 6 || frame == 8 || frame == 10) {
             // a crack appears
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.55f, 0.55f);
